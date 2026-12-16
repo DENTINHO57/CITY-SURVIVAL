@@ -52,6 +52,7 @@ func _create_ground() -> void:
 	mat.roughness = 1.0
 	mesh.material_override = mat
 	body.add_child(mesh)
+	_add_building_facade(body, size)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(world_radius * 2.0, 1.0, world_radius * 2.0)
@@ -92,6 +93,32 @@ func _create_building(pos: Vector3, size: Vector3) -> void:
 	shape.size = size
 	collision.shape = shape
 	body.add_child(collision)
+
+func _add_building_facade(body: StaticBody3D, size: Vector3) -> void:
+	var floors := maxi(1, int(size.y / 3.2))
+	var columns := maxi(2, int(size.x / 3.2))
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.055, 0.12, 0.16)
+	glass.metallic = 0.25
+	glass.roughness = 0.28
+	var trim := StandardMaterial3D.new()
+	trim.albedo_color = Color(0.16, 0.17, 0.17)
+	for floor_index in floors:
+		for column_index in columns:
+			var window := MeshInstance3D.new()
+			var pane := BoxMesh.new()
+			pane.size = Vector3(0.95, 1.25, 0.07)
+			window.mesh = pane
+			window.position = Vector3(-size.x * 0.5 + (column_index + 0.5) * size.x / columns, 1.7 + floor_index * 3.0, -size.z * 0.5 - 0.045)
+			window.material_override = glass
+			body.add_child(window)
+			var frame := MeshInstance3D.new()
+			var frame_mesh := BoxMesh.new()
+			frame_mesh.size = Vector3(1.08, 0.08, 0.10)
+			frame.mesh = frame_mesh
+			frame.position = window.position + Vector3(0, -0.68, -0.015)
+			frame.material_override = trim
+			body.add_child(frame)
 
 func _scatter_trees() -> void:
 	for i in tree_count:
