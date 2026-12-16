@@ -83,6 +83,9 @@ func _build_appearance(crawler: bool, mutant: bool, runner: bool) -> void:
 		_add_box("TornShirt", Vector3(0.22 * scale, 1.18 * scale, -0.30 * scale), Vector3(0.18, 0.35, 0.035), torn_cloth)
 		_add_sphere("EyeLeft", Vector3(-0.105 * scale, 2.12 * scale, -0.285 * scale), Vector3(0.045, 0.05, 0.035), eyes)
 		_add_sphere("EyeRight", Vector3(0.105 * scale, 2.12 * scale, -0.285 * scale), Vector3(0.045, 0.05, 0.035), eyes)
+		_add_box("BloodiedShirtTear", Vector3(-0.20 * scale, 1.35 * scale, -0.292 * scale), Vector3(0.16 * scale, 0.30 * scale, 0.025), _material(Color(0.24, 0.035, 0.025)))
+		_add_box("RaggedClothSide", Vector3(0.31 * scale, 1.08 * scale, -0.10), Vector3(0.13 * scale, 0.28 * scale, 0.05), torn_cloth)
+		_add_sphere("WoundShoulder", Vector3(-0.57 * scale, 1.48 * scale, -0.12), Vector3(0.12 * scale, 0.13 * scale, 0.08), _material(Color(0.25, 0.035, 0.025)))
 		if runner:
 			rotation.x = deg_to_rad(-5.0)
 
