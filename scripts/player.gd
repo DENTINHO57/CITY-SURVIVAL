@@ -1,6 +1,9 @@
 extends CharacterBody3D
 
 @export var move_speed: float = 5.5
+@export var sprint_multiplier: float = 1.65
+@export var stamina_drain_per_second: float = 24.0
+@export var stamina_regen_per_second: float = 16.0
 @export var acceleration: float = 18.0
 @export var gravity: float = 20.0
 @export var jump_velocity: float = 7.0
@@ -17,7 +20,9 @@ var _jump_requested := false
 var health := 100.0
 var hunger := 100.0
 var thirst := 100.0
+var stamina := 100.0
 var _survival_tick := 0.0
+var _status_refresh_tick := 0.0
 
 func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
@@ -37,7 +42,7 @@ func _ready() -> void:
 	add_child(mobile_controls)
 	mobile_controls.look_dragged.connect(_on_touch_look)
 	mobile_controls.jump_pressed.connect(_on_jump_pressed)
-	mobile_controls.update_status(health, hunger, thirst)
+	mobile_controls.update_status(health, hunger, thirst, stamina)
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -66,7 +71,7 @@ func collect_supply(kind: String, amount: float) -> void:
 
 func _update_status() -> void:
 	if is_instance_valid(mobile_controls):
-		mobile_controls.update_status(health, hunger, thirst)
+		mobile_controls.update_status(health, hunger, thirst, stamina)
 
 func _physics_process(delta: float) -> void:
 	_survival_tick += delta
@@ -78,24 +83,40 @@ func _physics_process(delta: float) -> void:
 		if thirst <= 0.0:
 			health = maxf(0.0, health - 2.0 * _survival_tick)
 		_survival_tick = 0.0
-		_update_status()
 
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if mobile_controls:
 		var touch_input: Vector2 = mobile_controls.move_vector
 		if touch_input.length() > 0.05:
 			input_2d = touch_input
+
+	var wants_sprint := Input.is_key_pressed(KEY_SHIFT)
+	if mobile_controls:
+		wants_sprint = wants_sprint or mobile_controls.sprint_pressed
+	var is_sprinting := wants_sprint and input_2d.length() > 0.1 and stamina > 0.0
+	if is_sprinting:
+		stamina = maxf(0.0, stamina - stamina_drain_per_second * delta)
+	else:
+		stamina = minf(100.0, stamina + stamina_regen_per_second * delta)
+
+	var current_speed := move_speed * sprint_multiplier if is_sprinting else move_speed
 	var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
 	if direction.length() > 0.01:
-		velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
-		velocity.z = move_toward(velocity.z, direction.z * move_speed, acceleration * delta)
+		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
+		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), delta * 10.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif _jump_requested or Input.is_action_just_pressed("ui_accept"):
 		velocity.y = jump_velocity
 	_jump_requested = false
 	move_and_slide()
+
+	_status_refresh_tick += delta
+	if _status_refresh_tick >= 0.2:
+		_status_refresh_tick = 0.0
+		_update_status()
