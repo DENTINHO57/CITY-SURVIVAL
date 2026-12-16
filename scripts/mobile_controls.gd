@@ -3,6 +3,8 @@ extends CanvasLayer
 
 signal look_dragged(delta: Vector2)
 signal jump_pressed
+signal fire_pressed
+signal weapon_toggle_pressed
 
 var move_vector := Vector2.ZERO
 var sprint_pressed := false
@@ -70,6 +72,35 @@ func _ready() -> void:
 	jump.offset_bottom = -24.0
 	root.add_child(jump)
 	jump.pressed.connect(func(): jump_pressed.emit())
+
+	var fire := Button.new()
+	fire.text = "ATIRAR"
+	fire.add_theme_font_size_override("font_size", 16)
+	fire.modulate = Color(1.0, 0.72, 0.62, 0.94)
+	fire.anchor_left = 1.0
+	fire.anchor_top = 1.0
+	fire.anchor_right = 1.0
+	fire.anchor_bottom = 1.0
+	fire.offset_left = -270.0
+	fire.offset_top = -132.0
+	fire.offset_right = -154.0
+	fire.offset_bottom = -24.0
+	root.add_child(fire)
+	fire.pressed.connect(func(): fire_pressed.emit())
+
+	var switch := Button.new()
+	switch.text = "ARMA"
+	switch.add_theme_font_size_override("font_size", 13)
+	switch.anchor_left = 1.0
+	switch.anchor_top = 1.0
+	switch.anchor_right = 1.0
+	switch.anchor_bottom = 1.0
+	switch.offset_left = -270.0
+	switch.offset_top = -218.0
+	switch.offset_right = -154.0
+	switch.offset_bottom = -148.0
+	root.add_child(switch)
+	switch.pressed.connect(func(): weapon_toggle_pressed.emit())
 
 	var status := VBoxContainer.new()
 	status.position = Vector2(24, 20)
