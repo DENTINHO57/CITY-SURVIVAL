@@ -35,6 +35,12 @@ func _ready() -> void:
 	capsule.height = 1.8
 	$CollisionShape3D.shape = capsule
 	_build_survivor_model()
+	# First-person camera: place the view at eye level and hide the third-person body.
+	spring_arm.spring_length = 0.0
+	visual.visible = false
+	var first_person_camera := spring_arm.get_node_or_null("Camera3D") as Camera3D
+	if is_instance_valid(first_person_camera):
+		first_person_camera.near = 0.05
 
 	var controls_script = load("res://scripts/mobile_controls.gd")
 	mobile_controls = controls_script.new()
