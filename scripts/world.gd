@@ -16,7 +16,9 @@ func _ready() -> void:
 	_scatter_buildings()
 	_scatter_trees()
 	_scatter_supplies()
-	_create_player()
+	var player := _create_player()
+	if player:
+		_spawn_zombies(player)
 
 func _create_environment() -> void:
 	var world_env := WorldEnvironment.new()
@@ -126,12 +128,29 @@ func _create_tree(pos: Vector3) -> void:
 	crown.material_override = leaves
 	tree.add_child(crown)
 
-func _create_player() -> void:
+func _create_player() -> Node3D:
 	var player_scene := load("res://scenes/player.tscn")
 	if player_scene:
-		var player = player_scene.instantiate()
+		var player: Node3D = player_scene.instantiate()
 		player.position = Vector3(0.0, 1.2, 0.0)
 		add_child(player)
+		return player
+	return null
+
+func _spawn_zombies(player: Node3D) -> void:
+	var zombie_script = load("res://scripts/zombie.gd")
+	if zombie_script == null:
+		push_warning("Could not load zombie.gd")
+		return
+	var types := ["walker", "walker", "walker", "walker", "walker", "crawler", "crawler", "crawler", "runner", "runner", "mutant"]
+	for i in types.size():
+		var infected = zombie_script.new()
+		infected.zombie_type = types[i]
+		infected.target = player
+		var angle := rng.randf_range(0.0, TAU)
+		var distance := rng.randf_range(28.0, 68.0)
+		infected.position = Vector3(cos(angle) * distance, 0.15, sin(angle) * distance)
+		add_child(infected)
 
 func _scatter_supplies() -> void:
 	for i in 18:
