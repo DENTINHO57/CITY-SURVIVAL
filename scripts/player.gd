@@ -29,13 +29,8 @@ func _ready() -> void:
 	capsule.radius = 0.42
 	capsule.height = 1.8
 	$CollisionShape3D.shape = capsule
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.42
-	body_mesh.height = 1.8
-	visual.mesh = body_mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.16, 0.28, 0.38)
-	visual.material_override = material
+	visual.mesh = null
+	_build_player_appearance()
 
 	var controls_script = load("res://scripts/mobile_controls.gd")
 	mobile_controls = controls_script.new()
@@ -124,3 +119,71 @@ func _physics_process(delta: float) -> void:
 	if _status_refresh_tick >= 0.2:
 		_status_refresh_tick = 0.0
 		_update_status()
+
+func _build_player_appearance() -> void:
+	var skin := _player_material(Color(0.66, 0.48, 0.36))
+	var shirt := _player_material(Color(0.12, 0.22, 0.30))
+	var pants := _player_material(Color(0.12, 0.14, 0.16))
+	var boots := _player_material(Color(0.055, 0.06, 0.065))
+	var vest := _player_material(Color(0.22, 0.25, 0.19))
+	_add_player_capsule("Pelvis", Vector3(0, -0.02, 0), Vector3(0.38, 0.28, 0.34), pants)
+	_add_player_capsule("Torso", Vector3(0, 0.38, 0), Vector3(0.48, 0.52, 0.30), shirt)
+	_add_player_sphere("Shoulders", Vector3(0, 0.67, 0), Vector3(0.55, 0.20, 0.31), shirt)
+	_add_player_capsule("Neck", Vector3(0, 0.82, 0), Vector3(0.14, 0.16, 0.14), skin)
+	_add_player_sphere("Head", Vector3(0, 1.08, -0.015), Vector3(0.235, 0.29, 0.23), skin)
+	_add_player_sphere("Hair", Vector3(0, 1.28, 0.025), Vector3(0.24, 0.12, 0.24), boots)
+	_add_player_limb("LeftArm", Vector3(-0.48, 0.65, 0), Vector3(-0.53, 0.12, -0.02), 0.13, shirt)
+	_add_player_limb("RightArm", Vector3(0.48, 0.65, 0), Vector3(0.53, 0.12, -0.02), 0.13, shirt)
+	_add_player_sphere("LeftHand", Vector3(-0.53, 0.08, -0.02), Vector3(0.12, 0.13, 0.12), skin)
+	_add_player_sphere("RightHand", Vector3(0.53, 0.08, -0.02), Vector3(0.12, 0.13, 0.12), skin)
+	_add_player_limb("LeftLeg", Vector3(-0.20, -0.08, 0), Vector3(-0.21, -0.72, 0), 0.15, pants)
+	_add_player_limb("RightLeg", Vector3(0.20, -0.08, 0), Vector3(0.21, -0.72, 0), 0.15, pants)
+	_add_player_box("ChestVest", Vector3(0, 0.43, -0.255), Vector3(0.42, 0.48, 0.07), vest)
+	_add_player_box("LeftBoot", Vector3(-0.21, -0.79, -0.07), Vector3(0.22, 0.14, 0.34), boots)
+	_add_player_box("RightBoot", Vector3(0.21, -0.79, -0.07), Vector3(0.22, 0.14, 0.34), boots)
+
+func _player_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.9
+	return mat
+
+func _add_player_capsule(part_name: String, pos: Vector3, part_scale: Vector3, material: Material) -> void:
+	var node := MeshInstance3D.new()
+	node.name = part_name
+	node.mesh = CapsuleMesh.new()
+	node.position = pos
+	node.scale = part_scale
+	node.material_override = material
+	visual.add_child(node)
+
+func _add_player_sphere(part_name: String, pos: Vector3, part_scale: Vector3, material: Material) -> void:
+	var node := MeshInstance3D.new()
+	node.name = part_name
+	node.mesh = SphereMesh.new()
+	node.position = pos
+	node.scale = part_scale
+	node.material_override = material
+	visual.add_child(node)
+
+func _add_player_box(part_name: String, pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var node := MeshInstance3D.new()
+	node.name = part_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = material
+	visual.add_child(node)
+
+func _add_player_limb(part_name: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
+	var node := MeshInstance3D.new()
+	node.name = part_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = start.distance_to(finish) + radius * 2.0
+	node.mesh = mesh
+	node.position = (start + finish) * 0.5
+	node.look_at(node.position + (finish - start).normalized(), Vector3.UP)
+	node.material_override = material
+	visual.add_child(node)
