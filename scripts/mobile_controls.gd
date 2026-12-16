@@ -13,6 +13,7 @@ var sprint_pressed := false
 var _look_touch_index: int = -1
 var _bars: Dictionary = {}
 var _ammo_label: Label
+var _look_area: Control
 
 func _ready() -> void:
 	layer = 10
@@ -37,6 +38,7 @@ func _ready() -> void:
 
 	var look_area := Control.new()
 	look_area.name = "CameraTouchArea"
+	_look_area = look_area
 	look_area.anchor_left = 0.42
 	look_area.anchor_top = 0.0
 	look_area.anchor_right = 1.0
@@ -162,7 +164,7 @@ func _on_look_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == _look_touch_index:
 			_look_touch_index = -1
 	elif event is InputEventScreenDrag and event.index == _look_touch_index:
-		var local_delta := get_global_transform_with_canvas().affine_inverse().basis_xform(event.relative)
+		var local_delta := _look_area.get_global_transform_with_canvas().affine_inverse().basis_xform(event.relative)
 		look_dragged.emit(local_delta)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		look_dragged.emit(event.relative)
