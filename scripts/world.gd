@@ -13,6 +13,7 @@ func _ready() -> void:
 	rng.seed = random_seed
 	_create_environment()
 	_create_ground()
+	_create_roads()
 	_scatter_buildings()
 	_scatter_trees()
 	_scatter_supplies()
@@ -30,6 +31,10 @@ func _create_environment() -> void:
 	env.ambient_light_color = Color(0.55, 0.61, 0.66)
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.43, 0.49, 0.48)
+	env.fog_density = 0.0045
+	env.fog_sky_affect = 0.35
 	world_env.environment = env
 	add_child(world_env)
 
@@ -58,6 +63,43 @@ func _create_ground() -> void:
 	collision.shape = shape
 	collision.position.y = -0.5
 	body.add_child(collision)
+
+func _create_roads() -> void:
+	var asphalt := StandardMaterial3D.new()
+	asphalt.albedo_color = Color(0.075, 0.085, 0.085)
+	asphalt.roughness = 0.96
+	var road_a := MeshInstance3D.new()
+	var road_mesh_a := BoxMesh.new()
+	road_mesh_a.size = Vector3(world_radius * 2.0, 0.12, 8.5)
+	road_a.mesh = road_mesh_a
+	road_a.position.y = 0.045
+	road_a.material_override = asphalt
+	add_child(road_a)
+	var road_b := MeshInstance3D.new()
+	var road_mesh_b := BoxMesh.new()
+	road_mesh_b.size = Vector3(8.5, 0.12, world_radius * 2.0)
+	road_b.mesh = road_mesh_b
+	road_b.position.y = 0.046
+	road_b.material_override = asphalt
+	add_child(road_b)
+	var marking := StandardMaterial3D.new()
+	marking.albedo_color = Color(0.78, 0.66, 0.30)
+	marking.roughness = 1.0
+	for i in range(-int(world_radius / 2), int(world_radius / 2), 8):
+		var dash := MeshInstance3D.new()
+		var dash_mesh := BoxMesh.new()
+		dash_mesh.size = Vector3(3.0, 0.015, 0.13)
+		dash.mesh = dash_mesh
+		dash.position = Vector3(float(i), 0.112, 0.0)
+		dash.material_override = marking
+		add_child(dash)
+		var dash_cross := MeshInstance3D.new()
+		var cross_mesh := BoxMesh.new()
+		cross_mesh.size = Vector3(0.13, 0.015, 3.0)
+		dash_cross.mesh = cross_mesh
+		dash_cross.position = Vector3(0.0, 0.113, float(i))
+		dash_cross.material_override = marking
+		add_child(dash_cross)
 
 func _scatter_buildings() -> void:
 	for i in building_count:
@@ -92,6 +134,36 @@ func _create_building(pos: Vector3, size: Vector3) -> void:
 	shape.size = size
 	collision.shape = shape
 	body.add_child(collision)
+	# Dark, recessed-looking windows break up the plain concrete facades.
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.055, 0.095, 0.11)
+	glass.metallic = 0.18
+	glass.roughness = 0.28
+	var frame := StandardMaterial3D.new()
+	frame.albedo_color = Color(0.20, 0.21, 0.19)
+	frame.roughness = 0.9
+	var columns := maxi(1, int(size.x / 2.8))
+	var floors := maxi(1, int(size.y / 3.2))
+	for floor_index in floors:
+		for column in columns:
+			var wx := -size.x * 0.5 + (float(column) + 0.5) * size.x / float(columns)
+			var wy := -size.y * 0.5 + 1.8 + float(floor_index) * 2.8
+			if wy > size.y * 0.5 - 0.6:
+				continue
+			var window_node := MeshInstance3D.new()
+			var window_mesh := BoxMesh.new()
+			window_mesh.size = Vector3(1.0, 1.15, 0.07)
+			window_node.mesh = window_mesh
+			window_node.position = Vector3(wx, wy, -size.z * 0.5 - 0.045)
+			window_node.material_override = glass
+			body.add_child(window_node)
+			var sill := MeshInstance3D.new()
+			var sill_mesh := BoxMesh.new()
+			sill_mesh.size = Vector3(1.18, 0.09, 0.12)
+			sill.mesh = sill_mesh
+			sill.position = Vector3(wx, wy - 0.62, -size.z * 0.5 - 0.08)
+			sill.material_override = frame
+			body.add_child(sill)
 
 func _scatter_trees() -> void:
 	for i in tree_count:
