@@ -61,17 +61,16 @@ func _ready() -> void:
 	_build_appearance(_is_crawler, mutant, runner)
 
 func _build_appearance(crawler: bool, mutant: bool, runner: bool) -> void:
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.34, 0.30, 0.24) if not mutant else Color(0.30, 0.12, 0.16)
-	skin.roughness = 1.0
-	var clothes := StandardMaterial3D.new()
-	clothes.albedo_color = Color(0.12, 0.15, 0.14) if not mutant else Color(0.22, 0.08, 0.10)
-	clothes.roughness = 1.0
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(0.22, 0.045, 0.025)
-	eye_mat.roughness = 0.9
-
 	if crawler:
+		var skin := StandardMaterial3D.new()
+		skin.albedo_color = Color(0.34, 0.30, 0.24)
+		skin.roughness = 1.0
+		var clothes := StandardMaterial3D.new()
+		clothes.albedo_color = Color(0.12, 0.15, 0.14)
+		clothes.roughness = 1.0
+		var eye_mat := StandardMaterial3D.new()
+		eye_mat.albedo_color = Color(0.22, 0.045, 0.025)
+		eye_mat.roughness = 0.9
 		_add_capsule("Torso", Vector3(0.0, 0.48, 0.0), Vector3(0.48, 0.62, 0.30), clothes, Vector3(0.0, 0.0, PI * 0.5))
 		_add_sphere("Head", Vector3(0.0, 0.52, -0.62), Vector3(0.30, 0.32, 0.30), skin)
 		_add_capsule("Neck", Vector3(0.0, 0.50, -0.39), Vector3(0.13, 0.20, 0.13), skin, Vector3(PI * 0.5, 0.0, 0.0))
@@ -81,17 +80,16 @@ func _build_appearance(crawler: bool, mutant: bool, runner: bool) -> void:
 		_add_capsule("RightLeg", Vector3(0.25, 0.20, 0.42), Vector3(0.15, 0.42, 0.15), clothes, Vector3(0.0, 0.0, -0.25))
 		_add_sphere("EyeLeft", Vector3(-0.11, 0.57, -0.88), Vector3(0.045, 0.045, 0.025), eye_mat)
 		_add_sphere("EyeRight", Vector3(0.11, 0.57, -0.88), Vector3(0.045, 0.045, 0.025), eye_mat)
-	else:
-		var scale := 1.30 if mutant else (0.92 if runner else 1.0)
-		_add_capsule("Torso", Vector3(0.0, 1.02 * scale, 0.0), Vector3(0.43 * scale, 0.64 * scale, 0.30 * scale), clothes)
-		_add_sphere("Neck", Vector3(0.0, 1.67 * scale, -0.02), Vector3(0.16, 0.18, 0.16), skin)
-		_add_sphere("Head", Vector3(0.0, 1.91 * scale, -0.04), Vector3.ONE * (0.30 * scale), skin)
-		_add_capsule("LeftArm", Vector3(-0.49 * scale, 1.04 * scale, -0.02), Vector3(0.15 * scale, 0.48 * scale, 0.15 * scale), skin, Vector3(0.0, 0.0, -0.12))
-		_add_capsule("RightArm", Vector3(0.49 * scale, 1.04 * scale, -0.02), Vector3(0.15 * scale, 0.48 * scale, 0.15 * scale), skin, Vector3(0.0, 0.0, 0.12))
-		_add_capsule("LeftLeg", Vector3(-0.22 * scale, 0.39 * scale, 0.0), Vector3(0.17 * scale, 0.42 * scale, 0.17 * scale), clothes)
-		_add_capsule("RightLeg", Vector3(0.22 * scale, 0.39 * scale, 0.0), Vector3(0.17 * scale, 0.42 * scale, 0.17 * scale), clothes)
-		_add_sphere("EyeLeft", Vector3(-0.11 * scale, 1.94 * scale, -0.31 * scale), Vector3(0.045, 0.045, 0.025), eye_mat)
-		_add_sphere("EyeRight", Vector3(0.11 * scale, 1.94 * scale, -0.31 * scale), Vector3(0.045, 0.045, 0.025), eye_mat)
+		return
+
+	var humanoid := Node3D.new()
+	humanoid.name = "HumanoidVisual"
+	humanoid.position.y = 0.9
+	humanoid.set_script(load("res://scripts/humanoid_visual.gd"))
+	humanoid.set("infected", true)
+	humanoid.set("mutant", mutant)
+	humanoid.set("runner", runner)
+	add_child(humanoid)
 
 func _add_capsule(part_name: String, pos: Vector3, part_scale: Vector3, material: Material, part_rotation: Vector3 = Vector3.ZERO) -> void:
 	var mesh_node := MeshInstance3D.new()
