@@ -52,7 +52,6 @@ func _create_ground() -> void:
 	mat.roughness = 1.0
 	mesh.material_override = mat
 	body.add_child(mesh)
-	_add_building_facade(body, size)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(world_radius * 2.0, 1.0, world_radius * 2.0)
@@ -88,6 +87,7 @@ func _create_building(pos: Vector3, size: Vector3) -> void:
 	mat.roughness = 0.92
 	mesh.material_override = mat
 	body.add_child(mesh)
+	_add_building_facade(body, size)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
