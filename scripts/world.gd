@@ -15,6 +15,7 @@ func _ready() -> void:
 	_create_ground()
 	_scatter_buildings()
 	_scatter_trees()
+	_scatter_supplies()
 	_create_player()
 
 func _create_environment() -> void:
@@ -131,3 +132,38 @@ func _create_player() -> void:
 		var player = player_scene.instantiate()
 		player.position = Vector3(0.0, 1.2, 0.0)
 		add_child(player)
+
+func _scatter_supplies() -> void:
+	for i in 18:
+		var kind := "food" if i % 2 == 0 else "water"
+		var x := rng.randf_range(-world_radius + 8.0, world_radius - 8.0)
+		var z := rng.randf_range(-world_radius + 8.0, world_radius - 8.0)
+		if Vector2(x, z).length() < 10.0:
+			continue
+		var pickup := Area3D.new()
+		pickup.name = "FoodPickup" if kind == "food" else "WaterPickup"
+		pickup.position = Vector3(x, 0.65, z)
+		pickup.collision_layer = 0
+		pickup.collision_mask = 1
+		add_child(pickup)
+		var mesh_instance := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.38
+		sphere.height = 0.76
+		mesh_instance.mesh = sphere
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.82, 0.24, 0.12) if kind == "food" else Color(0.12, 0.48, 0.92)
+		material.emission_enabled = true
+		material.emission = material.albedo_color * 0.25
+		mesh_instance.material_override = material
+		pickup.add_child(mesh_instance)
+		var collision := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = 1.2
+		collision.shape = shape
+		pickup.add_child(collision)
+		pickup.body_entered.connect(func(body: Node3D):
+			if body.has_method("collect_supply"):
+				body.collect_supply(kind, 30.0)
+				pickup.queue_free()
+		)
