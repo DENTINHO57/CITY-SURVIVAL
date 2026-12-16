@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
 		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
-		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), delta * 10.0)
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, -direction.z), delta * 10.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
