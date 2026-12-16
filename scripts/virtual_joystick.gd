@@ -1,5 +1,5 @@
 extends Control
-## Analogue virtual joystick for touchscreen movement.
+## Converts screen-touch viewport coordinates to local coordinates; mouse GUI events are already local.
 
 signal vector_changed(value: Vector2)
 
@@ -14,18 +14,21 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
+func _screen_to_local(viewport_position: Vector2) -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * viewport_position
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_stick(event.position)
+			_update_stick(_screen_to_local(event.position))
 			accept_event()
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
 			accept_event()
 	elif event is InputEventScreenDrag and event.index == _touch_index:
-		_update_stick(event.position)
+		_update_stick(_screen_to_local(event.position))
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -40,11 +43,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func _update_stick(local_position: Vector2) -> void:
-	var radius := minf(size.x, size.y) * 0.5
 	var offset := local_position - size * 0.5
 	var limited := offset.limit_length(knob_limit)
-	# Screen Y grows downward: dragging up must produce a negative Y input,
-	# matching Input.get_vector() for the "move_forward" action.
 	var value := Vector2(limited.x / knob_limit, limited.y / knob_limit)
 	if value.length() < deadzone:
 		value = Vector2.ZERO
@@ -63,7 +63,6 @@ func _draw() -> void:
 	var center := size * 0.5
 	draw_circle(center, 78.0, Color(0.04, 0.07, 0.08, 0.48))
 	draw_arc(center, 78.0, 0.0, TAU, 64, Color(0.75, 0.85, 0.86, 0.45), 3.0)
-	# Use the same screen-space Y direction as the touch position.
 	var knob_center := center + _vector * knob_limit
 	draw_circle(knob_center, 34.0, Color(0.72, 0.82, 0.83, 0.78))
 	draw_arc(knob_center, 34.0, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, 0.8), 2.0)

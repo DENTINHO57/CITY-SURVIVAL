@@ -1,13 +1,17 @@
 extends CanvasLayer
-## Touch HUD: movement, camera, sprint, jump and survival status.
+## Touch HUD: movement, camera, sprint, jump, shooting, reload and weapon switching.
 
 signal look_dragged(delta: Vector2)
 signal jump_pressed
+signal fire_pressed
+signal reload_pressed
+signal weapon_switch_pressed
 
 var move_vector := Vector2.ZERO
 var sprint_pressed := false
 var _look_touch_index: int = -1
 var _bars: Dictionary = {}
+var _ammo_label: Label
 
 func _ready() -> void:
 	layer = 10
@@ -40,36 +44,32 @@ func _ready() -> void:
 	root.add_child(look_area)
 	look_area.gui_input.connect(_on_look_input)
 
-	var sprint := Button.new()
-	sprint.text = "CORRER"
-	sprint.add_theme_font_size_override("font_size", 16)
-	sprint.modulate = Color(1.0, 1.0, 1.0, 0.88)
-	sprint.anchor_left = 1.0
-	sprint.anchor_top = 1.0
-	sprint.anchor_right = 1.0
-	sprint.anchor_bottom = 1.0
-	sprint.offset_left = -142.0
-	sprint.offset_top = -218.0
-	sprint.offset_right = -24.0
-	sprint.offset_bottom = -148.0
-	root.add_child(sprint)
+	var sprint := _make_button(root, "CORRER", Vector2(-142, -218), Vector2(-24, -148), 16)
 	sprint.button_down.connect(func(): sprint_pressed = true)
 	sprint.button_up.connect(func(): sprint_pressed = false)
-
-	var jump := Button.new()
-	jump.text = "PULAR"
-	jump.add_theme_font_size_override("font_size", 20)
-	jump.modulate = Color(1.0, 1.0, 1.0, 0.88)
-	jump.anchor_left = 1.0
-	jump.anchor_top = 1.0
-	jump.anchor_right = 1.0
-	jump.anchor_bottom = 1.0
-	jump.offset_left = -142.0
-	jump.offset_top = -132.0
-	jump.offset_right = -24.0
-	jump.offset_bottom = -24.0
-	root.add_child(jump)
+	var jump := _make_button(root, "PULAR", Vector2(-142, -132), Vector2(-24, -24), 19)
 	jump.pressed.connect(func(): jump_pressed.emit())
+
+	var fire := _make_button(root, "ATIRAR", Vector2(-270, -142), Vector2(-154, -24), 18)
+	fire.button_down.connect(func(): fire_pressed.emit())
+	var reload := _make_button(root, "RECARREGAR", Vector2(-270, -218), Vector2(-154, -154), 12)
+	reload.pressed.connect(func(): reload_pressed.emit())
+	var switch := _make_button(root, "ARMA", Vector2(-270, -292), Vector2(-154, -228), 14)
+	switch.pressed.connect(func(): weapon_switch_pressed.emit())
+
+	_ammo_label = Label.new()
+	_ammo_label.text = "PISTOLA  12 / 36"
+	_ammo_label.add_theme_font_size_override("font_size", 19)
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_ammo_label.anchor_left = 1.0
+	_ammo_label.anchor_right = 1.0
+	_ammo_label.anchor_top = 0.0
+	_ammo_label.anchor_bottom = 0.0
+	_ammo_label.offset_left = -260
+	_ammo_label.offset_right = -22
+	_ammo_label.offset_top = 26
+	_ammo_label.offset_bottom = 56
+	root.add_child(_ammo_label)
 
 	var status := VBoxContainer.new()
 	status.position = Vector2(24, 20)
@@ -79,6 +79,26 @@ func _ready() -> void:
 	_add_status_bar(status, "FOME", "hunger", Color(0.90, 0.62, 0.18))
 	_add_status_bar(status, "SEDE", "thirst", Color(0.20, 0.58, 0.92))
 	_add_status_bar(status, "FÔLEGO", "stamina", Color(0.22, 0.76, 0.38))
+
+func _make_button(parent: Control, caption: String, top_left: Vector2, bottom_right: Vector2, font_size: int) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.add_theme_font_size_override("font_size", font_size)
+	b.modulate = Color(1, 1, 1, 0.90)
+	b.anchor_left = 1.0
+	b.anchor_top = 1.0
+	b.anchor_right = 1.0
+	b.anchor_bottom = 1.0
+	b.offset_left = top_left.x
+	b.offset_top = top_left.y
+	b.offset_right = bottom_right.x
+	b.offset_bottom = bottom_right.y
+	parent.add_child(b)
+	return b
+
+func set_ammo_text(value: String) -> void:
+	if is_instance_valid(_ammo_label):
+		_ammo_label.text = value
 
 func _add_status_bar(parent: VBoxContainer, title: String, key: String, tint: Color) -> void:
 	var line := HBoxContainer.new()
