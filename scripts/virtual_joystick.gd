@@ -16,7 +16,7 @@ func _ready() -> void:
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
-	# Control._gui_input receives positions transformed into this Control's local space.
+	# Touch positions are viewport-relative; mouse GUI positions are local to this Control.
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
