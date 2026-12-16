@@ -42,6 +42,11 @@ func _ready() -> void:
 	mobile_controls.look_dragged.connect(_on_touch_look)
 	mobile_controls.jump_pressed.connect(_on_jump_pressed)
 	mobile_controls.update_status(health, hunger, thirst, stamina)
+	var weapon_script = load("res://scripts/weapon_system.gd")
+	if weapon_script:
+		var weapons = weapon_script.new()
+		add_child(weapons)
+		weapons.setup(self, mobile_controls)
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
