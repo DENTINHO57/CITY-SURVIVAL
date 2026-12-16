@@ -1,5 +1,5 @@
 extends Control
-## Converts screen-touch viewport coordinates to local coordinates; mouse GUI events are already local.
+## Virtual joystick. GUI touch positions are already local to this Control.
 
 signal vector_changed(value: Vector2)
 
@@ -7,6 +7,7 @@ signal vector_changed(value: Vector2)
 @export var knob_limit: float = 58.0
 
 var _touch_index: int = -1
+var _mouse_active := false
 var _vector := Vector2.ZERO
 
 func _ready() -> void:
@@ -14,31 +15,29 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
-func _screen_to_local(viewport_position: Vector2) -> Vector2:
-	return get_global_transform_with_canvas().affine_inverse() * viewport_position
-
 func _gui_input(event: InputEvent) -> void:
+	# Control._gui_input receives positions transformed into this Control's local space.
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_stick(_screen_to_local(event.position))
+			_update_stick(event.position)
 			accept_event()
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
 			_set_vector(Vector2.ZERO)
 			accept_event()
 	elif event is InputEventScreenDrag and event.index == _touch_index:
-		_update_stick(_screen_to_local(event.position))
+		_update_stick(event.position)
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_touch_index = 0
+			_mouse_active = true
 			_update_stick(event.position)
 		else:
-			_touch_index = -1
+			_mouse_active = false
 			_set_vector(Vector2.ZERO)
 		accept_event()
-	elif event is InputEventMouseMotion and _touch_index == 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	elif event is InputEventMouseMotion and _mouse_active:
 		_update_stick(event.position)
 		accept_event()
 
