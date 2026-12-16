@@ -1,5 +1,5 @@
 extends Control
-## Touch joystick. Converts viewport touch coordinates into this Control's local space.
+## Touch joystick. Control._gui_input supplies positions local to this Control.
 
 signal vector_changed(value: Vector2)
 
@@ -14,14 +14,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
-func _local_pointer_position(viewport_position: Vector2) -> Vector2:
-	return get_global_transform_with_canvas().affine_inverse() * viewport_position
-
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch_index == -1:
 			_touch_index = event.index
-			_update_stick(_local_pointer_position(event.position))
+			_update_stick(event.position)
 			accept_event()
 		elif not event.pressed and event.index == _touch_index:
 			_touch_index = -1
