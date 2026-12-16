@@ -1,10 +1,11 @@
 extends CanvasLayer
-## Touch HUD: movement, camera, jump and survival status.
+## Touch HUD: movement, camera, sprint, jump and survival status.
 
 signal look_dragged(delta: Vector2)
 signal jump_pressed
 
 var move_vector := Vector2.ZERO
+var sprint_pressed := false
 var _look_touch_index: int = -1
 var _bars: Dictionary = {}
 
@@ -39,6 +40,22 @@ func _ready() -> void:
 	root.add_child(look_area)
 	look_area.gui_input.connect(_on_look_input)
 
+	var sprint := Button.new()
+	sprint.text = "CORRER"
+	sprint.add_theme_font_size_override("font_size", 16)
+	sprint.modulate = Color(1.0, 1.0, 1.0, 0.88)
+	sprint.anchor_left = 1.0
+	sprint.anchor_top = 1.0
+	sprint.anchor_right = 1.0
+	sprint.anchor_bottom = 1.0
+	sprint.offset_left = -142.0
+	sprint.offset_top = -218.0
+	sprint.offset_right = -24.0
+	sprint.offset_bottom = -148.0
+	root.add_child(sprint)
+	sprint.button_down.connect(func(): sprint_pressed = true)
+	sprint.button_up.connect(func(): sprint_pressed = false)
+
 	var jump := Button.new()
 	jump.text = "PULAR"
 	jump.add_theme_font_size_override("font_size", 20)
@@ -56,22 +73,23 @@ func _ready() -> void:
 
 	var status := VBoxContainer.new()
 	status.position = Vector2(24, 20)
-	status.custom_minimum_size = Vector2(230, 92)
+	status.custom_minimum_size = Vector2(230, 116)
 	root.add_child(status)
 	_add_status_bar(status, "VIDA", "health", Color(0.82, 0.20, 0.18))
 	_add_status_bar(status, "FOME", "hunger", Color(0.90, 0.62, 0.18))
 	_add_status_bar(status, "SEDE", "thirst", Color(0.20, 0.58, 0.92))
+	_add_status_bar(status, "FÔLEGO", "stamina", Color(0.22, 0.76, 0.38))
 
 func _add_status_bar(parent: VBoxContainer, title: String, key: String, tint: Color) -> void:
 	var line := HBoxContainer.new()
 	parent.add_child(line)
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size.x = 54
+	label.custom_minimum_size.x = 64
 	label.add_theme_font_size_override("font_size", 13)
 	line.add_child(label)
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(160, 17)
+	bar.custom_minimum_size = Vector2(150, 17)
 	bar.min_value = 0
 	bar.max_value = 100
 	bar.value = 100
@@ -80,10 +98,18 @@ func _add_status_bar(parent: VBoxContainer, title: String, key: String, tint: Co
 	line.add_child(bar)
 	_bars[key] = bar
 
-func update_status(health: float, hunger: float, thirst: float) -> void:
-	for pair in [["health", health], ["hunger", hunger], ["thirst", thirst]]:
-		var bar: ProgressBar = _bars[pair[0]]
-		bar.value = clampf(pair[1], 0.0, 100.0)
+func update_status(health: float, hunger: float, thirst: float, stamina: float) -> void:
+	if not is_node_ready():
+		return
+	_set_bar_value("health", health)
+	_set_bar_value("hunger", hunger)
+	_set_bar_value("thirst", thirst)
+	_set_bar_value("stamina", stamina)
+
+func _set_bar_value(key: String, amount: float) -> void:
+	var bar: ProgressBar = _bars.get(key)
+	if is_instance_valid(bar):
+		bar.value = clampf(amount, 0.0, 100.0)
 
 func _on_move_changed(value: Vector2) -> void:
 	move_vector = value
