@@ -29,13 +29,13 @@ func _ready() -> void:
 	capsule.radius = 0.42
 	capsule.height = 1.8
 	$CollisionShape3D.shape = capsule
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.42
-	body_mesh.height = 1.8
-	visual.mesh = body_mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.16, 0.28, 0.38)
-	visual.material_override = material
+	visual.mesh = null
+	visual.material_override = null
+	var humanoid := Node3D.new()
+	humanoid.name = "HumanoidVisual"
+	humanoid.set_script(load("res://scripts/humanoid_visual.gd"))
+	humanoid.set("infected", false)
+	visual.add_child(humanoid)
 
 	var controls_script = load("res://scripts/mobile_controls.gd")
 	mobile_controls = controls_script.new()
