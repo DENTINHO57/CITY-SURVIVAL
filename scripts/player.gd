@@ -62,6 +62,10 @@ func _on_touch_look(delta: Vector2) -> void:
 func _on_jump_pressed() -> void:
 	_jump_requested = true
 
+func take_damage(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	_update_status()
+
 func collect_supply(kind: String, amount: float) -> void:
 	if kind == "food":
 		hunger = minf(100.0, hunger + amount)
@@ -100,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		stamina = minf(100.0, stamina + stamina_regen_per_second * delta)
 
 	var current_speed := move_speed * sprint_multiplier if is_sprinting else move_speed
-	var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
+	var direction := (transform.basis * Vector3(input_2d.x, 0.0, -input_2d.y)).normalized()
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
 		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
