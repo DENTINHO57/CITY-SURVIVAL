@@ -128,7 +128,12 @@ func _create_building(pos: Vector3, size: Vector3) -> void:
 	var window_mat := _mat(Color(0.055, 0.075, 0.075), 0.35)
 	for side in [-1.0, 1.0]:
 		for level in 2:
-			_mesh_box(body, "BrokenWindow", Vector3(side * size.x * 0.25, -size.y * 0.12 + level * 1.6, -size.z * 0.5 - 0.012), Vector3(1.0, 1.0, 0.04), window_mat)
+			var window_pos := Vector3(side * size.x * 0.25, -size.y * 0.12 + level * 1.6, -size.z * 0.5 - 0.012)
+		_mesh_box(body, "BrokenWindow", window_pos, Vector3(1.0, 1.0, 0.04), window_mat)
+		var frame_mat := _mat(Color(0.12, 0.13, 0.12), 0.72)
+		_mesh_box(body, "WindowFrameVertical", window_pos + Vector3(0, 0, -0.035), Vector3(0.055, 1.12, 0.055), frame_mat)
+		_mesh_box(body, "WindowFrameHorizontal", window_pos + Vector3(0, 0, -0.04), Vector3(1.12, 0.055, 0.06), frame_mat)
+		_mesh_box(body, "WindowSill", window_pos + Vector3(0, -0.58, -0.07), Vector3(1.25, 0.10, 0.16), roof)
 	# Vines hanging down one facade.
 	var vine_mat := _mat(Color(0.10, 0.20, 0.11))
 	for v in 3:
@@ -195,6 +200,17 @@ func _scatter_ruins_and_cars() -> void:
 				wheel.position = Vector3(side * 1.0, 0.35, front * 1.3)
 				wheel.material_override = _mat(Color(0.035, 0.04, 0.04))
 				car.add_child(wheel)
+	# Small rubble clusters break up the empty pavement without expensive textures.
+	var rubble_colors := [_mat(Color(0.30, 0.29, 0.25)), _mat(Color(0.20, 0.22, 0.20)), _mat(Color(0.36, 0.32, 0.26))]
+	for i in 90:
+		var debris := MeshInstance3D.new()
+		var chunk := BoxMesh.new()
+		chunk.size = Vector3(rng.randf_range(0.12, 0.42), rng.randf_range(0.06, 0.22), rng.randf_range(0.12, 0.38))
+		debris.mesh = chunk
+		debris.position = Vector3(rng.randf_range(-world_radius, world_radius), chunk.size.y * 0.5, rng.randf_range(-world_radius, world_radius))
+		debris.rotation = Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0, TAU), rng.randf_range(-0.2, 0.2))
+		debris.material_override = rubble_colors[rng.randi_range(0, rubble_colors.size() - 1)]
+		add_child(debris)
 	for i in 36:
 		var x := rng.randf_range(-world_radius, world_radius)
 		var z := rng.randf_range(-world_radius, world_radius)
