@@ -1,12 +1,12 @@
 extends CanvasLayer
-## On-screen movement stick, camera swipe area and jump button.
+## Touch HUD: movement, camera, jump and survival status.
 
 signal look_dragged(delta: Vector2)
 signal jump_pressed
 
 var move_vector := Vector2.ZERO
 var _look_touch_index: int = -1
-var _look_area: Control
+var _bars: Dictionary = {}
 
 func _ready() -> void:
 	layer = 10
@@ -15,9 +15,8 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(root)
 
-	var stick_script = load("res://scripts/virtual_joystick.gd")
 	var stick = Control.new()
-	stick.set_script(stick_script)
+	stick.set_script(load("res://scripts/virtual_joystick.gd"))
 	stick.name = "VirtualJoystick"
 	stick.anchor_left = 0.0
 	stick.anchor_top = 1.0
@@ -30,15 +29,15 @@ func _ready() -> void:
 	root.add_child(stick)
 	stick.vector_changed.connect(_on_move_changed)
 
-	_look_area = Control.new()
-	_look_area.name = "CameraTouchArea"
-	_look_area.anchor_left = 0.42
-	_look_area.anchor_top = 0.0
-	_look_area.anchor_right = 1.0
-	_look_area.anchor_bottom = 1.0
-	_look_area.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(_look_area)
-	_look_area.gui_input.connect(_on_look_input)
+	var look_area := Control.new()
+	look_area.name = "CameraTouchArea"
+	look_area.anchor_left = 0.42
+	look_area.anchor_top = 0.0
+	look_area.anchor_right = 1.0
+	look_area.anchor_bottom = 1.0
+	look_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(look_area)
+	look_area.gui_input.connect(_on_look_input)
 
 	var jump := Button.new()
 	jump.text = "PULAR"
@@ -54,6 +53,37 @@ func _ready() -> void:
 	jump.offset_bottom = -24.0
 	root.add_child(jump)
 	jump.pressed.connect(func(): jump_pressed.emit())
+
+	var status := VBoxContainer.new()
+	status.position = Vector2(24, 20)
+	status.custom_minimum_size = Vector2(230, 92)
+	root.add_child(status)
+	_add_status_bar(status, "VIDA", "health", Color(0.82, 0.20, 0.18))
+	_add_status_bar(status, "FOME", "hunger", Color(0.90, 0.62, 0.18))
+	_add_status_bar(status, "SEDE", "thirst", Color(0.20, 0.58, 0.92))
+
+func _add_status_bar(parent: VBoxContainer, title: String, key: String, tint: Color) -> void:
+	var line := HBoxContainer.new()
+	parent.add_child(line)
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = 54
+	label.add_theme_font_size_override("font_size", 13)
+	line.add_child(label)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(160, 17)
+	bar.min_value = 0
+	bar.max_value = 100
+	bar.value = 100
+	bar.show_percentage = false
+	bar.modulate = tint
+	line.add_child(bar)
+	_bars[key] = bar
+
+func update_status(health: float, hunger: float, thirst: float) -> void:
+	for pair in [["health", health], ["hunger", hunger], ["thirst", thirst]]:
+		var bar: ProgressBar = _bars[pair[0]]
+		bar.value = clampf(pair[1], 0.0, 100.0)
 
 func _on_move_changed(value: Vector2) -> void:
 	move_vector = value
