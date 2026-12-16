@@ -184,6 +184,6 @@ func _add_player_limb(part_name: String, start: Vector3, finish: Vector3, radius
 	mesh.height = start.distance_to(finish) + radius * 2.0
 	node.mesh = mesh
 	node.position = (start + finish) * 0.5
-	node.look_at(node.position + (finish - start).normalized(), Vector3.UP)
+	node.quaternion = Quaternion(Vector3.UP, (finish - start).normalized())
 	node.material_override = material
 	visual.add_child(node)
