@@ -4,6 +4,7 @@ extends CanvasLayer
 signal look_dragged(delta: Vector2)
 signal jump_pressed
 signal fire_pressed
+signal fire_released
 signal reload_pressed
 signal weapon_switch_pressed
 
@@ -52,9 +53,10 @@ func _ready() -> void:
 
 	var fire := _make_button(root, "ATIRAR", Vector2(-270, -142), Vector2(-154, -24), 18)
 	fire.button_down.connect(func(): fire_pressed.emit())
+	fire.button_up.connect(func(): fire_released.emit())
 	var reload := _make_button(root, "RECARREGAR", Vector2(-270, -218), Vector2(-154, -154), 12)
 	reload.pressed.connect(func(): reload_pressed.emit())
-	var switch := _make_button(root, "ARMA", Vector2(-270, -292), Vector2(-154, -228), 14)
+	var switch := _make_button(root, "TROCAR ARMA", Vector2(-270, -292), Vector2(-154, -228), 12)
 	switch.pressed.connect(func(): weapon_switch_pressed.emit())
 
 	_ammo_label = Label.new()
@@ -65,11 +67,29 @@ func _ready() -> void:
 	_ammo_label.anchor_right = 1.0
 	_ammo_label.anchor_top = 0.0
 	_ammo_label.anchor_bottom = 0.0
-	_ammo_label.offset_left = -260
+	_ammo_label.offset_left = -280
 	_ammo_label.offset_right = -22
 	_ammo_label.offset_top = 26
 	_ammo_label.offset_bottom = 56
 	root.add_child(_ammo_label)
+
+	# Small center reticle makes the firing direction clear.
+	var reticle := Label.new()
+	reticle.text = "+"
+	reticle.add_theme_font_size_override("font_size", 25)
+	reticle.add_theme_color_override("font_color", Color(1.0, 0.92, 0.78, 0.9))
+	reticle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reticle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	reticle.anchor_left = 0.5
+	reticle.anchor_right = 0.5
+	reticle.anchor_top = 0.5
+	reticle.anchor_bottom = 0.5
+	reticle.offset_left = -12
+	reticle.offset_right = 12
+	reticle.offset_top = -16
+	reticle.offset_bottom = 16
+	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(reticle)
 
 	var status := VBoxContainer.new()
 	status.position = Vector2(24, 20)
@@ -85,6 +105,7 @@ func _make_button(parent: Control, caption: String, top_left: Vector2, bottom_ri
 	b.text = caption
 	b.add_theme_font_size_override("font_size", font_size)
 	b.modulate = Color(1, 1, 1, 0.90)
+	b.focus_mode = Control.FOCUS_NONE
 	b.anchor_left = 1.0
 	b.anchor_top = 1.0
 	b.anchor_right = 1.0
@@ -141,6 +162,6 @@ func _on_look_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == _look_touch_index:
 			_look_touch_index = -1
 	elif event is InputEventScreenDrag and event.index == _look_touch_index:
-		look_dragged.emit(event.relative)
+		look_dragged.emit(event.screen_relative)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		look_dragged.emit(event.relative)
