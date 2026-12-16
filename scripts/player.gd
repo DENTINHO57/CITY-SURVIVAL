@@ -41,6 +41,7 @@ func _ready() -> void:
 	material.albedo_color = Color(0.16, 0.28, 0.38)
 	visual.material_override = material
 	visual.mesh = null
+	visual.visible = false # First-person view: hide the full body to prevent camera clipping.
 	_build_human_visual()
 	_build_weapon_visual()
 
@@ -142,7 +143,8 @@ func _fire_weapon() -> void:
 	var camera: Camera3D = $SpringArm3D/Camera3D
 	var origin := camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + -camera.global_transform.basis.z * 65.0)
-	query.collision_mask = 3
+	query.collision_mask = 2
+	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var target_node = hit.get("collider")
@@ -193,7 +195,7 @@ func _physics_process(delta: float) -> void:
 		stamina = minf(100.0, stamina + stamina_regen_per_second * delta)
 
 	var current_speed := move_speed * sprint_multiplier if is_sprinting else move_speed
-	var direction := (transform.basis * Vector3(input_2d.x, 0.0, -input_2d.y)).normalized()
+	var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
 		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
