@@ -142,3 +142,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+
+func take_damage(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	if health <= 0.0:
+		queue_free()
