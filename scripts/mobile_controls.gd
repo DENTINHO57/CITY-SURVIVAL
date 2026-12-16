@@ -162,6 +162,7 @@ func _on_look_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == _look_touch_index:
 			_look_touch_index = -1
 	elif event is InputEventScreenDrag and event.index == _look_touch_index:
-		look_dragged.emit(event.relative)
+		var local_delta := get_global_transform_with_canvas().affine_inverse().basis_xform(event.relative)
+		look_dragged.emit(local_delta)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		look_dragged.emit(event.relative)
