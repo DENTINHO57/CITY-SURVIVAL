@@ -16,7 +16,7 @@ func _ready() -> void:
 	add_child(root)
 
 	var stick_script = load("res://scripts/virtual_joystick.gd")
-	var stick := Control.new()
+	var stick = Control.new()
 	stick.set_script(stick_script)
 	stick.name = "VirtualJoystick"
 	stick.anchor_left = 0.0
