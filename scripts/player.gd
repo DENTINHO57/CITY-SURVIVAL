@@ -10,7 +10,7 @@ extends CharacterBody3D
 @onready var visual: MeshInstance3D = $Visual
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 
-var mobile_controls: CanvasLayer
+var mobile_controls
 var _jump_requested := false
 
 func _ready() -> void:
