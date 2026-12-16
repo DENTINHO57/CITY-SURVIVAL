@@ -126,14 +126,18 @@ func _create_building(pos: Vector3, size: Vector3) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 	var window_mat := _mat(Color(0.055, 0.075, 0.075), 0.35)
+	var frame_mat := _mat(Color(0.12, 0.13, 0.12), 0.72)
 	for side in [-1.0, 1.0]:
 		for level in 2:
-			var window_pos := Vector3(side * size.x * 0.25, -size.y * 0.12 + level * 1.6, -size.z * 0.5 - 0.012)
-		_mesh_box(body, "BrokenWindow", window_pos, Vector3(1.0, 1.0, 0.04), window_mat)
-		var frame_mat := _mat(Color(0.12, 0.13, 0.12), 0.72)
-		_mesh_box(body, "WindowFrameVertical", window_pos + Vector3(0, 0, -0.035), Vector3(0.055, 1.12, 0.055), frame_mat)
-		_mesh_box(body, "WindowFrameHorizontal", window_pos + Vector3(0, 0, -0.04), Vector3(1.12, 0.055, 0.06), frame_mat)
-		_mesh_box(body, "WindowSill", window_pos + Vector3(0, -0.58, -0.07), Vector3(1.25, 0.10, 0.16), roof)
+			var window_pos := Vector3(
+				side * size.x * 0.25,
+				-size.y * 0.12 + level * 1.6,
+				-size.z * 0.5 - 0.012
+			)
+			_mesh_box(body, "BrokenWindow", window_pos, Vector3(1.0, 1.0, 0.04), window_mat)
+			_mesh_box(body, "WindowFrameVertical", window_pos + Vector3(0, 0, -0.035), Vector3(0.055, 1.12, 0.055), frame_mat)
+			_mesh_box(body, "WindowFrameHorizontal", window_pos + Vector3(0, 0, -0.04), Vector3(1.12, 0.055, 0.06), frame_mat)
+			_mesh_box(body, "WindowSill", window_pos + Vector3(0, -0.58, -0.07), Vector3(1.25, 0.10, 0.16), roof)
 	# Vines hanging down one facade.
 	var vine_mat := _mat(Color(0.10, 0.20, 0.11))
 	for v in 3:
