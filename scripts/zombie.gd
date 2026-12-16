@@ -44,6 +44,11 @@ func _ready() -> void:
 	add_child(collision)
 	_build_appearance(crawler, mutant, runner)
 
+func take_damage(amount: float) -> void:
+	health -= amount
+	if health <= 0.0:
+		queue_free()
+
 func _build_appearance(crawler: bool, mutant: bool, runner: bool) -> void:
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.20, 0.30, 0.20) if not mutant else Color(0.30, 0.12, 0.16)
@@ -74,6 +79,12 @@ func _build_appearance(crawler: bool, mutant: bool, runner: bool) -> void:
 		_add_box("RightLeg", Vector3(0.22 * scale, 0.38 * scale, 0.0), Vector3(0.28 * scale, 0.72 * scale, 0.30 * scale), skin)
 	_add_sphere("EyeLeft", Vector3(-0.12, 1.94 if not crawler else 0.55, -0.34 if not crawler else -0.84), Vector3(0.075, 0.075, 0.045), eye_mat)
 	_add_sphere("EyeRight", Vector3(0.12, 1.94 if not crawler else 0.55, -0.34 if not crawler else -0.84), Vector3(0.075, 0.075, 0.045), eye_mat)
+	var wound_mat := StandardMaterial3D.new()
+	wound_mat.albedo_color = Color(0.16, 0.025, 0.025)
+	wound_mat.roughness = 1.0
+	_add_sphere("WoundShoulder", Vector3(-0.30, 1.28 if not crawler else 0.48, -0.25), Vector3(0.12, 0.10, 0.035), wound_mat)
+	_add_box("TornCloth", Vector3(0.18, 0.92 if not crawler else 0.48, -0.29), Vector3(0.15, 0.24, 0.035), wound_mat)
+	_add_box("Jaw", Vector3(0.0, 1.76 if not crawler else 0.39, -0.31 if not crawler else -0.78), Vector3(0.22, 0.07, 0.08), skin)
 
 func _add_capsule(part_name: String, pos: Vector3, part_scale: Vector3, material: Material) -> void:
 	var mesh_node := MeshInstance3D.new()
