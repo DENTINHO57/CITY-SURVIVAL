@@ -150,6 +150,7 @@ func _spawn_zombies(player: Node3D) -> void:
 		var angle := rng.randf_range(0.0, TAU)
 		var distance := rng.randf_range(10.0, 16.0)
 		infected.position = Vector3(cos(angle) * distance, 0.15, sin(angle) * distance)
+		infected.look_at(Vector3(player.global_position.x, infected.global_position.y, player.global_position.z), Vector3.UP)
 		add_child(infected)
 
 func _scatter_supplies() -> void:
