@@ -42,6 +42,27 @@ func _ready() -> void:
 	root.add_child(look_area)
 	look_area.gui_input.connect(_on_look_input)
 
+	# Fixed center reticle for first-person aiming.
+	var reticle := Label.new()
+	reticle.name = "AimReticle"
+	reticle.text = "+"
+	reticle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reticle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	reticle.add_theme_font_size_override("font_size", 28)
+	reticle.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.95))
+	reticle.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.95))
+	reticle.add_theme_constant_override("outline_size", 3)
+	reticle.anchor_left = 0.5
+	reticle.anchor_top = 0.5
+	reticle.anchor_right = 0.5
+	reticle.anchor_bottom = 0.5
+	reticle.offset_left = -16.0
+	reticle.offset_top = -16.0
+	reticle.offset_right = 16.0
+	reticle.offset_bottom = 16.0
+	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(reticle)
+
 	var sprint := Button.new()
 	sprint.text = "CORRER"
 	sprint.add_theme_font_size_override("font_size", 16)
