@@ -148,7 +148,7 @@ func _spawn_zombies(player: Node3D) -> void:
 		infected.zombie_type = types[i]
 		infected.target = player
 		var angle := rng.randf_range(0.0, TAU)
-		var distance := rng.randf_range(28.0, 68.0)
+		var distance := rng.randf_range(10.0, 16.0)
 		infected.position = Vector3(cos(angle) * distance, 0.15, sin(angle) * distance)
 		add_child(infected)
 
