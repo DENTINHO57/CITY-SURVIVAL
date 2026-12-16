@@ -1,5 +1,5 @@
 extends Node
-## Mobile test weapons with visible camera-mounted models, automatic fire, ammo and reload.
+## Mobile test weapons with right-hand attached models, camera aiming, ammo and reload.
 
 var player: CharacterBody3D
 var hud
@@ -61,13 +61,17 @@ func _box(parent: Node3D, part: String, pos: Vector3, size: Vector3, mat: Materi
 	parent.add_child(mesh)
 
 func _build_weapon_model() -> void:
-	if not is_instance_valid(camera):
-		push_warning("Weapon system: Camera3D not found under SpringArm3D.")
+	# Keep the visible weapon attached to the survivor's right hand, not the camera.
+	# The camera remains responsible for aiming and raycast shots.
+	var right_hand_arm := player.get_node_or_null("Visual/RightArm") as Node3D
+	if not is_instance_valid(right_hand_arm):
+		push_warning("Weapon system: Visual/RightArm not found on player.")
 		return
 	weapon_model = Node3D.new()
 	weapon_model.name = "VisibleWeapon"
-	weapon_model.position = Vector3(0.38, -0.30, -0.72)
-	camera.add_child(weapon_model)
+	weapon_model.position = Vector3(0.0, -0.31, -0.10)
+	weapon_model.rotation = Vector3(deg_to_rad(-10.0), 0.0, 0.0)
+	right_hand_arm.add_child(weapon_model)
 	_refresh_weapon_model()
 
 func _refresh_weapon_model() -> void:
