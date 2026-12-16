@@ -6,12 +6,18 @@ extends CharacterBody3D
 @export var jump_velocity: float = 7.0
 @export var mouse_sensitivity: float = 0.003
 @export var touch_sensitivity: float = 0.004
+@export var hunger_loss_per_second: float = 0.12
+@export var thirst_loss_per_second: float = 0.20
 
 @onready var visual: MeshInstance3D = $Visual
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 
 var mobile_controls
 var _jump_requested := false
+var health := 100.0
+var hunger := 100.0
+var thirst := 100.0
+var _survival_tick := 0.0
 
 func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
@@ -31,6 +37,7 @@ func _ready() -> void:
 	add_child(mobile_controls)
 	mobile_controls.look_dragged.connect(_on_touch_look)
 	mobile_controls.jump_pressed.connect(_on_jump_pressed)
+	mobile_controls.update_status(health, hunger, thirst)
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -50,13 +57,34 @@ func _on_touch_look(delta: Vector2) -> void:
 func _on_jump_pressed() -> void:
 	_jump_requested = true
 
+func collect_supply(kind: String, amount: float) -> void:
+	if kind == "food":
+		hunger = minf(100.0, hunger + amount)
+	elif kind == "water":
+		thirst = minf(100.0, thirst + amount)
+	_update_status()
+
+func _update_status() -> void:
+	if is_instance_valid(mobile_controls):
+		mobile_controls.update_status(health, hunger, thirst)
+
 func _physics_process(delta: float) -> void:
+	_survival_tick += delta
+	if _survival_tick >= 1.0:
+		hunger = maxf(0.0, hunger - hunger_loss_per_second * _survival_tick)
+		thirst = maxf(0.0, thirst - thirst_loss_per_second * _survival_tick)
+		if hunger <= 0.0:
+			health = maxf(0.0, health - 1.0 * _survival_tick)
+		if thirst <= 0.0:
+			health = maxf(0.0, health - 2.0 * _survival_tick)
+		_survival_tick = 0.0
+		_update_status()
+
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if mobile_controls:
 		var touch_input: Vector2 = mobile_controls.move_vector
 		if touch_input.length() > 0.05:
 			input_2d = touch_input
-
 	var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
@@ -65,7 +93,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
-
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif _jump_requested or Input.is_action_just_pressed("ui_accept"):
