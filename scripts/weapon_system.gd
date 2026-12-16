@@ -14,6 +14,9 @@ var fire_cooldown := 0.0
 var reload_left := 0.0
 var fire_held := false
 var weapon_model: Node3D
+var view_model: Node3D
+var left_view_arm: MeshInstance3D
+var left_view_hand: MeshInstance3D
 var camera: Camera3D
 
 func setup(owner: CharacterBody3D, controls) -> void:
@@ -60,18 +63,53 @@ func _box(parent: Node3D, part: String, pos: Vector3, size: Vector3, mat: Materi
 	mesh.material_override = mat
 	parent.add_child(mesh)
 
+func _make_view_arm(part_name: String, dimensions: Vector3, color: Color) -> MeshInstance3D:
+	var arm := MeshInstance3D.new()
+	arm.name = part_name
+	var capsule := CapsuleMesh.new()
+	capsule.radius = dimensions.x
+	capsule.height = dimensions.y
+	arm.mesh = capsule
+	arm.material_override = _mat(color)
+	view_model.add_child(arm)
+	return arm
+
+func _make_view_hand(part_name: String, position: Vector3, color: Color) -> MeshInstance3D:
+	var hand := MeshInstance3D.new()
+	hand.name = part_name
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.105
+	sphere.height = 0.21
+	hand.mesh = sphere
+	hand.position = position
+	hand.material_override = _mat(color)
+	view_model.add_child(hand)
+	return hand
+
 func _build_weapon_model() -> void:
-	# Keep the visible weapon attached to the survivor's right hand, not the camera.
-	# The camera remains responsible for aiming and raycast shots.
-	var right_hand_arm := player.get_node_or_null("Visual/RightArm") as Node3D
-	if not is_instance_valid(right_hand_arm):
-		push_warning("Weapon system: Visual/RightArm not found on player.")
+	if not is_instance_valid(camera):
+		push_warning("Weapon system: Camera3D not found under SpringArm3D.")
 		return
+
+	# First-person arms and equipment are children of the camera, so they stay
+	# in view while the camera aims independently at the world.
+	view_model = Node3D.new()
+	view_model.name = "FirstPersonHandsAndWeapon"
+	camera.add_child(view_model)
+
+	var sleeve_color := Color(0.16, 0.22, 0.24)
+	var glove_color := Color(0.055, 0.06, 0.055)
+	var right_arm := _make_view_arm("RightForearm", Vector3(0.095, 0.68, 0.0), sleeve_color)
+	right_arm.position = Vector3(0.34, -0.46, -0.48)
+	right_arm.rotation.z = deg_to_rad(28.0)
+	_make_view_hand("RightHand", Vector3(0.25, -0.30, -0.76), glove_color)
+
+	left_view_arm = _make_view_arm("LeftForearm", Vector3(0.095, 0.68, 0.0), sleeve_color)
+	left_view_hand = _make_view_hand("LeftHand", Vector3(-0.38, -0.55, -0.58), glove_color)
+
 	weapon_model = Node3D.new()
 	weapon_model.name = "VisibleWeapon"
-	weapon_model.position = Vector3(0.0, -0.31, -0.10)
-	weapon_model.rotation = Vector3(deg_to_rad(-10.0), 0.0, 0.0)
-	right_hand_arm.add_child(weapon_model)
+	view_model.add_child(weapon_model)
 	_refresh_weapon_model()
 
 func _refresh_weapon_model() -> void:
@@ -79,15 +117,29 @@ func _refresh_weapon_model() -> void:
 		return
 	for child in weapon_model.get_children():
 		child.queue_free()
+
 	var metal := _mat(Color(0.075, 0.085, 0.09))
 	var grip := _mat(Color(0.10, 0.075, 0.055))
 	var detail := _mat(Color(0.23, 0.25, 0.24))
+
 	if weapon_index == 0:
+		# Pistol: right hand only. The left hand remains free for a torch/item.
+		weapon_model.position = Vector3(0.25, -0.30, -0.78)
+		weapon_model.rotation = Vector3(deg_to_rad(-5.0), 0.0, 0.0)
+		left_view_arm.position = Vector3(-0.38, -0.53, -0.48)
+		left_view_arm.rotation.z = deg_to_rad(-28.0)
+		left_view_hand.position = Vector3(-0.38, -0.55, -0.58)
 		_box(weapon_model, "PistolSlide", Vector3(0, 0, -0.16), Vector3(0.13, 0.12, 0.36), metal)
 		_box(weapon_model, "PistolBarrel", Vector3(0, 0.005, -0.36), Vector3(0.055, 0.055, 0.10), detail)
 		_box(weapon_model, "PistolGrip", Vector3(0, -0.12, 0.015), Vector3(0.11, 0.22, 0.13), grip)
 		_box(weapon_model, "PistolSight", Vector3(0, 0.075, -0.15), Vector3(0.035, 0.025, 0.06), detail)
 	else:
+		# Rifle: right hand on the grip and left hand supporting the fore-end.
+		weapon_model.position = Vector3(0.13, -0.34, -0.82)
+		weapon_model.rotation = Vector3(deg_to_rad(-2.0), 0.0, 0.0)
+		left_view_arm.position = Vector3(-0.20, -0.43, -0.98)
+		left_view_arm.rotation.z = deg_to_rad(-42.0)
+		left_view_hand.position = Vector3(-0.015, -0.31, -1.27)
 		_box(weapon_model, "RifleBody", Vector3(0, 0, -0.24), Vector3(0.15, 0.16, 0.56), metal)
 		_box(weapon_model, "RifleBarrel", Vector3(0, 0.015, -0.62), Vector3(0.055, 0.055, 0.28), metal)
 		_box(weapon_model, "RifleStock", Vector3(0, -0.02, 0.13), Vector3(0.12, 0.13, 0.28), grip)
