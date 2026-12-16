@@ -87,7 +87,7 @@ func fire() -> void:
 	if camera:
 		var origin := camera.global_position
 		var endpoint := origin + (-camera.global_transform.basis.z * 85.0)
-		var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 2)
+		var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 3)
 		query.exclude = [player.get_rid()]
 		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
