@@ -173,9 +173,9 @@ func _physics_process(delta: float) -> void:
 		stamina = minf(100.0, stamina + stamina_regen_per_second * delta)
 
 	var current_speed := move_speed * sprint_multiplier if is_sprinting else move_speed
-	# Input.get_vector returns negative Y for forward; Godot 3D forward is -Z.
-	# Keeping the Y value (not negating it) fixes the inverted forward/back axis.
-	var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
+	# The mobile stick is calibrated to the on-screen camera/player orientation:
+	# pushing UP must produce world-forward, so invert its screen-space Y here.
+	var direction := (transform.basis * Vector3(input_2d.x, 0.0, -input_2d.y)).normalized()
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
 		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
