@@ -132,7 +132,7 @@ func _add_limb(part_name: String, start: Vector3, finish: Vector3, radius: float
 	mesh.height = length + radius * 2.0
 	node.mesh = mesh
 	node.position = (start + finish) * 0.5
-	node.look_at(node.position + (finish - start).normalized(), Vector3.UP)
+	node.quaternion = Quaternion(Vector3.UP, (finish - start).normalized())
 	node.material_override = material
 	add_child(node)
 
