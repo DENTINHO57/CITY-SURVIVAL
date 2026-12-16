@@ -12,6 +12,8 @@ An offline, third-person 3D survival game prototype built with **Godot 4** and t
 - Stamina drain while sprinting and automatic recovery while resting.
 - HUD for health, hunger, thirst and stamina.
 - Collectible food and water supplies.
+- Procedural infected enemies: walkers, crawling infected, fast runners and a heavy mutant.
+- Zombie AI that follows the player and deals damage at close range.
 - Directional sunlight, procedural sky, ground and basic collision.
 - Godot Compatibility renderer for broad Android support.
 
@@ -31,7 +33,7 @@ An offline, third-person 3D survival game prototype built with **Godot 4** and t
 
 1. Replace blockout geometry with optimized environment and character assets.
 2. Add inventory, crafting and equipment.
-3. Add hostile NPCs and base building.
+3. Expand enemy combat with player weapons, hit reactions, sounds and better 3D character assets.
 4. Add save/load and game-over/restart flow.
 5. Test performance on Android hardware and export an APK.
 
